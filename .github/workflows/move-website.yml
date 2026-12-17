@@ -1,0 +1,24 @@
+name: Move website files to the repo root (one-time)
+on:
+  push:
+    paths:
+      - '.github/workflows/move-website.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move PointOtter-website/* to the root
+        run: |
+          set -e
+          test -d PointOtter-website || { echo "Already moved"; exit 0; }
+          cp -a PointOtter-website/. .
+          git rm -r -q PointOtter-website
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Move website files to the repo root"
+          git push
